@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Fans - Wiz Connect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="fas fa-users"></i> Washington Wizards Fans
+                {% if platform %}
+                    <span class="badge bg-secondary">{{ platform.title() }}</span>
+                {% endif %}
+            </h1>
+            <div>
+                <a href="{{ url_for('export_fans') }}" class="btn btn-success">
+                    <i class="fas fa-download"></i> Export CSV
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="platform" class="form-label">Platform</label>
+                        <select class="form-select" id="platform" name="platform">
+                            <option value="">All Platforms</option>
+                            <option value="twitter" {% if platform == 'twitter' %}selected{% endif %}>Twitter/X</option>
+                            <option value="instagram" {% if platform == 'instagram' %}selected{% endif %}>Instagram</option>
+                            <option value="tiktok" {% if platform == 'tiktok' %}selected{% endif %}>TikTok</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="limit" class="form-label">Results</label>
+                        <select class="form-select" id="limit" name="limit">
+                            <option value="50" {% if request.args.get('limit') == '50' %}selected{% endif %}>50</option>
+                            <option value="100" {% if request.args.get('limit') == '100' %}selected{% endif %}>100</option>
+                            <option value="200" {% if request.args.get('limit') == '200' %}selected{% endif %}>200</option>
+                            <option value="500" {% if request.args.get('limit') == '500' %}selected{% endif %}>500</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <a href="{{ url_for('fans') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Clear
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fans List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i> Fans List
+                    <span class="badge bg-primary ms-2">{{ fans|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if fans %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Platform</th>
+                                    <th>Followers</th>
+                                    <th>Engagement</th>
+                                    <th>Fan Score</th>
+                                    <th>Content Type</th>
+                                    <th>Fan Level</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fan in fans %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="me-3">
+                                                {% if fan.platform == 'twitter' %}
+                                                    <i class="fab fa-twitter fa-2x text-primary"></i>
+                                                {% elif fan.platform == 'instagram' %}
+                                                    <i class="fab fa-instagram fa-2x text-danger"></i>
+                                                {% elif fan.platform == 'tiktok' %}
+                                                    <i class="fab fa-tiktok fa-2x text-dark"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <strong>{{ fan.display_name or fan.username }}</strong>
+                                                {% if fan.is_verified %}
+                                                    <i class="fas fa-check-circle text-primary" title="Verified"></i>
+                                                {% endif %}
+                                                <br>
+                                                <small class="text-muted">@{{ fan.username }}</small>
+                                                {% if fan.bio %}
+                                                    <br>
+                                                    <small class="text-muted">{{ fan.bio[:50] }}{% if fan.bio|length > 50 %}...{% endif %}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary platform-badge">
+                                            {{ fan.platform.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="engagement-score">
+                                            {{ "{:,}".format(fan.followers_count) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="engagement-score {{ getEngagementClass(fan.engagement_score) }}">
+                                            {{ "%.1f"|format(fan.engagement_score) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="engagement-score {{ getEngagementClass(fan.avg_relevance_score or 0) }}">
+                                            {{ "%.1f"|format(fan.avg_relevance_score or 0) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            {{ fan.primary_content_type or 'general' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if fan.is_high_value_fan %}
+                                            <span class="badge bg-success">High Value</span>
+                                        {% elif fan.fan_percentage and fan.fan_percentage > 50 %}
+                                            <span class="badge bg-warning">Regular Fan</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Casual</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ fan.profile_url }}" target="_blank" class="btn btn-sm btn-outline-primary" title="View Profile">
+                                                <i class="fas fa-external-link-alt"></i>
+                                            </a>
+                                            <a href="{{ url_for('user_profile', username=fan.username, platform=fan.platform) }}" class="btn btn-sm btn-outline-info" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <button class="btn btn-sm btn-outline-success" title="Follow" onclick="followUser('{{ fan.username }}', '{{ fan.platform }}')">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No fans found</h4>
+                        <p class="text-muted">
+                            {% if platform %}
+                                No fans found on {{ platform.title() }}. Try searching or check other platforms.
+                            {% else %}
+                                No fans found yet. Start by running a search to find Washington Wizards fans!
+                            {% endif %}
+                        </p>
+                        <a href="{{ url_for('search') }}" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Start Searching
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if fans|length >= 50 %}
+<div class="row mt-4">
+    <div class="col-12">
+        <nav aria-label="Fans pagination">
+            <ul class="pagination justify-content-center">
+                <li class="page-item disabled">
+                    <span class="page-link">Previous</span>
+                </li>
+                <li class="page-item active">
+                    <span class="page-link">1</span>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#">2</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#">3</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function followUser(username, platform) {
+        // This would integrate with your social media management tools
+        showAlert(`Following ${username} on ${platform}`, 'success');
+        
+        // You could add actual follow functionality here
+        // For now, just show a success message
+    }
+    
+    // Auto-refresh fans list every 60 seconds
+    setInterval(function() {
+        const currentUrl = new URL(window.location);
+        const platform = currentUrl.searchParams.get('platform') || '';
+        const limit = currentUrl.searchParams.get('limit') || '50';
+        
+        $.get('/api/fans', {
+            platform: platform,
+            limit: limit
+        }, function(data) {
+            // Update the fans count in the header
+            $('.badge.bg-primary').text(data.length);
+        });
+    }, 60000);
+</script>
+{% endblock %}

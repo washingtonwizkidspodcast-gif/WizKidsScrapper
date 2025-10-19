@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}{{ username }} - Wiz Connect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="fas fa-user"></i> {{ username }}
+                <span class="badge bg-secondary">{{ platform.title() }}</span>
+            </h1>
+            <div>
+                <a href="{{ user_data.user_data.profile_url if user_data.user_data else '#' }}" target="_blank" class="btn btn-primary">
+                    <i class="fas fa-external-link-alt"></i> View Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user_data.error %}
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-danger">
+            <h5><i class="fas fa-exclamation-triangle"></i> Error</h5>
+            <p>{{ user_data.error }}</p>
+        </div>
+    </div>
+</div>
+{% else %}
+<!-- User Info -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> User Information
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user_data.user_data %}
+                <div class="text-center mb-3">
+                    {% if platform == 'twitter' %}
+                        <i class="fab fa-twitter fa-4x text-primary"></i>
+                    {% elif platform == 'instagram' %}
+                        <i class="fab fa-instagram fa-4x text-danger"></i>
+                    {% elif platform == 'tiktok' %}
+                        <i class="fab fa-tiktok fa-4x text-dark"></i>
+                    {% endif %}
+                </div>
+                
+                <h5>{{ user_data.user_data.display_name or username }}</h5>
+                <p class="text-muted">@{{ user_data.user_data.username }}</p>
+                
+                {% if user_data.user_data.bio %}
+                <p class="small">{{ user_data.user_data.bio }}</p>
+                {% endif %}
+                
+                <hr>
+                
+                <div class="row text-center">
+                    <div class="col-4">
+                        <strong>{{ "{:,}".format(user_data.user_data.followers_count) }}</strong>
+                        <br>
+                        <small class="text-muted">Followers</small>
+                    </div>
+                    <div class="col-4">
+                        <strong>{{ "{:,}".format(user_data.user_data.following_count) }}</strong>
+                        <br>
+                        <small class="text-muted">Following</small>
+                    </div>
+                    <div class="col-4">
+                        <strong>{{ "{:,}".format(user_data.user_data.post_count) }}</strong>
+                        <br>
+                        <small class="text-muted">Posts</small>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted">No user data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar"></i> Analysis
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user_data.posts %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Fan Analysis</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Total Posts Analyzed:</strong> {{ user_data.total_posts }}</li>
+                            <li><strong>Wizards Related Posts:</strong> {{ user_data.wizards_related_posts }}</li>
+                            <li><strong>Fan Percentage:</strong> {{ "%.1f"|format((user_data.wizards_related_posts / user_data.total_posts * 100) if user_data.total_posts > 0 else 0) }}%</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Engagement</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Avg Likes:</strong> {{ "{:,}".format((user_data.posts|sum(attribute='likes_count') / user_data.posts|length)|round|int) if user_data.posts else 0 }}</li>
+                            <li><strong>Avg Comments:</strong> {{ "{:,}".format((user_data.posts|sum(attribute='comments_count') / user_data.posts|length)|round|int) if user_data.posts else 0 }}</li>
+                            <li><strong>Avg Shares:</strong> {{ "{:,}".format((user_data.posts|sum(attribute='shares_count') / user_data.posts|length)|round|int) if user_data.posts else 0 }}</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <h6>Content Types</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for post in user_data.posts %}
+                                {% if post.content_type %}
+                                    <span class="badge bg-info">{{ post.content_type }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted">No posts data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Posts -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i> Wizards Related Posts
+                    <span class="badge bg-primary ms-2">{{ user_data.wizards_related_posts }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user_data.posts %}
+                    {% for post in user_data.posts %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <p class="card-text">{{ post.content }}</p>
+                                    
+                                    {% if post.keywords_found %}
+                                    <div class="mb-2">
+                                        <strong>Keywords Found:</strong>
+                                        {% for keyword in post.keywords_found %}
+                                            <span class="badge bg-success me-1">{{ keyword }}</span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="d-flex gap-3 text-muted small">
+                                        <span><i class="fas fa-heart"></i> {{ post.likes_count }}</span>
+                                        <span><i class="fas fa-comment"></i> {{ post.comments_count }}</span>
+                                        <span><i class="fas fa-share"></i> {{ post.shares_count }}</span>
+                                        <span><i class="fas fa-calendar"></i> {{ post.posted_at }}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <div class="text-end">
+                                        {% if post.relevance_score %}
+                                        <div class="mb-2">
+                                            <strong>Relevance Score:</strong>
+                                            <span class="badge bg-primary">{{ "%.1f"|format(post.relevance_score) }}</span>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if post.content_type %}
+                                        <div class="mb-2">
+                                            <strong>Content Type:</strong>
+                                            <span class="badge bg-info">{{ post.content_type }}</span>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if post.sentiment %}
+                                        <div class="mb-2">
+                                            <strong>Sentiment:</strong>
+                                            <span class="badge bg-{{ 'success' if post.sentiment == 'positive' else 'danger' if post.sentiment == 'negative' else 'secondary' }}">
+                                                {{ post.sentiment.title() }}
+                                            </span>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        <a href="{{ post.post_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-external-link-alt"></i> View Post
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No posts found</h5>
+                        <p class="text-muted">This user hasn't posted any Washington Wizards related content yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-refresh user data every 60 seconds
+    setInterval(function() {
+        // This would refresh the user data
+        console.log('Refreshing user data...');
+    }, 60000);
+</script>
+{% endblock %}

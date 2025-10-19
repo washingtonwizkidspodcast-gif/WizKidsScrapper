@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Wiz Connect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </h1>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h3 class="card-title">
+                    <i class="fas fa-users"></i> {{ stats.total_users }}
+                </h3>
+                <p class="card-text">Total Fans Found</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h3 class="card-title">
+                    <i class="fas fa-twitter"></i> {{ stats.platform_stats.get('twitter', 0) }}
+                </h3>
+                <p class="card-text">Twitter Fans</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h3 class="card-title">
+                    <i class="fab fa-instagram"></i> {{ stats.platform_stats.get('instagram', 0) }}
+                </h3>
+                <p class="card-text">Instagram Fans</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h3 class="card-title">
+                    <i class="fab fa-tiktok"></i> {{ stats.platform_stats.get('tiktok', 0) }}
+                </h3>
+                <p class="card-text">TikTok Fans</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('search') }}" class="btn btn-primary btn-lg w-100 mb-2">
+                            <i class="fas fa-search"></i> Search Now
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('fans') }}" class="btn btn-success btn-lg w-100 mb-2">
+                            <i class="fas fa-users"></i> View Fans
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('export_fans') }}" class="btn btn-info btn-lg w-100 mb-2">
+                            <i class="fas fa-download"></i> Export Data
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Top Fans -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-star"></i> Recent Top Fans
+                </h5>
+                <a href="{{ url_for('fans') }}" class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_fans %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Platform</th>
+                                    <th>Followers</th>
+                                    <th>Engagement</th>
+                                    <th>Fan Score</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fan in recent_fans %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="me-2">
+                                                {% if fan.platform == 'twitter' %}
+                                                    <i class="fab fa-twitter text-primary"></i>
+                                                {% elif fan.platform == 'instagram' %}
+                                                    <i class="fab fa-instagram text-danger"></i>
+                                                {% elif fan.platform == 'tiktok' %}
+                                                    <i class="fab fa-tiktok text-dark"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <strong>{{ fan.display_name or fan.username }}</strong>
+                                                <br>
+                                                <small class="text-muted">@{{ fan.username }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary platform-badge">
+                                            {{ fan.platform.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="engagement-score">
+                                            {{ "{:,}".format(fan.followers_count) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="engagement-score {{ getEngagementClass(fan.engagement_score) }}">
+                                            {{ "%.1f"|format(fan.engagement_score) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="engagement-score {{ getEngagementClass(fan.avg_relevance_score or 0) }}">
+                                            {{ "%.1f"|format(fan.avg_relevance_score or 0) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ fan.profile_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </a>
+                                        <a href="{{ url_for('user_profile', username=fan.username, platform=fan.platform) }}" class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No fans found yet</h5>
+                        <p class="text-muted">Start by running a search to find Washington Wizards fans!</p>
+                        <a href="{{ url_for('search') }}" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Start Searching
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Searches -->
+{% if stats.recent_searches %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history"></i> Recent Searches
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Platform</th>
+                                <th>Search Term</th>
+                                <th>Results</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for search in stats.recent_searches[:5] %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        {{ search.platform.title() }}
+                                    </span>
+                                </td>
+                                <td>{{ search.search_term }}</td>
+                                <td>{{ search.results_count }}</td>
+                                <td>{{ search.search_date }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-refresh stats every 30 seconds
+    setInterval(function() {
+        $.get('/api/stats', function(data) {
+            // Update stats cards
+            $('.stats-card').each(function(index) {
+                const card = $(this);
+                const title = card.find('.card-title');
+                
+                switch(index) {
+                    case 0:
+                        title.html('<i class="fas fa-users"></i> ' + data.total_users);
+                        break;
+                    case 1:
+                        title.html('<i class="fas fa-twitter"></i> ' + (data.platform_stats.twitter || 0));
+                        break;
+                    case 2:
+                        title.html('<i class="fab fa-instagram"></i> ' + (data.platform_stats.instagram || 0));
+                        break;
+                    case 3:
+                        title.html('<i class="fab fa-tiktok"></i> ' + (data.platform_stats.tiktok || 0));
+                        break;
+                }
+            });
+        });
+    }, 30000);
+</script>
+{% endblock %}

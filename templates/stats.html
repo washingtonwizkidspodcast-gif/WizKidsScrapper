@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Statistics - Wiz Connect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-chart-bar"></i> Statistics
+        </h1>
+    </div>
+</div>
+
+<!-- Overview Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h3 class="card-title">
+                    <i class="fas fa-users"></i> {{ stats.total_users }}
+                </h3>
+                <p class="card-text">Total Fans Found</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h3 class="card-title">
+                    <i class="fas fa-file-alt"></i> {{ stats.total_posts }}
+                </h3>
+                <p class="card-text">Total Posts Analyzed</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h3 class="card-title">
+                    <i class="fas fa-search"></i> {{ stats.recent_searches|length }}
+                </h3>
+                <p class="card-text">Total Searches</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h3 class="card-title">
+                    <i class="fas fa-star"></i> {{ stats.recent_top_fans|length }}
+                </h3>
+                <p class="card-text">High-Value Fans</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Platform Distribution -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie"></i> Platform Distribution
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if stats.platform_stats %}
+                    {% for platform, count in stats.platform_stats.items() %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            {% if platform == 'twitter' %}
+                                <i class="fab fa-twitter text-primary"></i> Twitter/X
+                            {% elif platform == 'instagram' %}
+                                <i class="fab fa-instagram text-danger"></i> Instagram
+                            {% elif platform == 'tiktok' %}
+                                <i class="fab fa-tiktok text-dark"></i> TikTok
+                            {% else %}
+                                <i class="fas fa-globe"></i> {{ platform.title() }}
+                            {% endif %}
+                        </div>
+                        <div>
+                            <strong>{{ count }}</strong> fans
+                            <span class="badge bg-secondary ms-2">
+                                {{ "%.1f"|format((count / stats.total_users * 100) if stats.total_users > 0 else 0) }}%
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No platform data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-trophy"></i> Top Fans
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if stats.recent_top_fans %}
+                    {% for fan in stats.recent_top_fans[:5] %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>{{ fan.display_name or fan.username }}</strong>
+                            <br>
+                            <small class="text-muted">@{{ fan.username }}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-primary">{{ fan.platform.title() }}</span>
+                            <br>
+                            <small class="text-muted">{{ "{:,}".format(fan.followers_count) }} followers</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No top fans data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Searches -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history"></i> Recent Search Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if stats.recent_searches %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Platform</th>
+                                    <th>Search Term</th>
+                                    <th>Results</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for search in stats.recent_searches[:10] %}
+                                <tr>
+                                    <td>{{ search.search_date }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            {{ search.platform.title() }}
+                                        </span>
+                                    </td>
+                                    <td>{{ search.search_term }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            {{ search.results_count }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No search history</h5>
+                        <p class="text-muted">Start searching to see your activity here!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Engagement Analysis -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-heart"></i> Engagement Levels
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="engagementChart">
+                    <!-- This would be replaced with an actual chart -->
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                        <h6 class="text-muted">Engagement Analysis</h6>
+                        <p class="text-muted">Chart visualization would go here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar"></i> Daily Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="activityChart">
+                    <!-- This would be replaced with an actual chart -->
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                        <h6 class="text-muted">Daily Activity</h6>
+                        <p class="text-muted">Activity chart would go here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-refresh stats every 30 seconds
+    setInterval(function() {
+        $.get('/api/stats', function(data) {
+            // Update overview stats
+            $('.stats-card').each(function(index) {
+                const card = $(this);
+                const title = card.find('.card-title');
+                
+                switch(index) {
+                    case 0:
+                        title.html('<i class="fas fa-users"></i> ' + data.total_users);
+                        break;
+                    case 1:
+                        title.html('<i class="fas fa-file-alt"></i> ' + data.total_posts);
+                        break;
+                    case 2:
+                        title.html('<i class="fas fa-search"></i> ' + data.recent_searches.length);
+                        break;
+                    case 3:
+                        title.html('<i class="fas fa-star"></i> ' + data.recent_top_fans.length);
+                        break;
+                }
+            });
+        });
+    }, 30000);
+</script>
+{% endblock %}

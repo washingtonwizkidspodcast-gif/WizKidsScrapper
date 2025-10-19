@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Wiz Connect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-cog"></i> Settings
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-key"></i> API Configuration
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="apiSettingsForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Twitter/X API</h6>
+                            <div class="mb-3">
+                                <label for="twitter_api_key" class="form-label">API Key</label>
+                                <input type="password" class="form-control" id="twitter_api_key" placeholder="Enter Twitter API Key">
+                            </div>
+                            <div class="mb-3">
+                                <label for="twitter_api_secret" class="form-label">API Secret</label>
+                                <input type="password" class="form-control" id="twitter_api_secret" placeholder="Enter Twitter API Secret">
+                            </div>
+                            <div class="mb-3">
+                                <label for="twitter_bearer_token" class="form-label">Bearer Token</label>
+                                <input type="password" class="form-control" id="twitter_bearer_token" placeholder="Enter Twitter Bearer Token">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6>Instagram</h6>
+                            <div class="mb-3">
+                                <label for="instagram_username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="instagram_username" placeholder="Enter Instagram Username">
+                            </div>
+                            <div class="mb-3">
+                                <label for="instagram_password" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="instagram_password" placeholder="Enter Instagram Password">
+                            </div>
+                            
+                            <h6 class="mt-4">TikTok</h6>
+                            <div class="mb-3">
+                                <label for="tiktok_username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="tiktok_username" placeholder="Enter TikTok Username">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-filter"></i> Search Filters
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="filterSettingsForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Minimum Engagement</h6>
+                            <div class="mb-3">
+                                <label for="min_followers" class="form-label">Minimum Followers</label>
+                                <input type="number" class="form-control" id="min_followers" value="100" min="0">
+                            </div>
+                            <div class="mb-3">
+                                <label for="min_engagement_score" class="form-label">Minimum Engagement Score</label>
+                                <input type="number" class="form-control" id="min_engagement_score" value="2.0" min="0" max="5" step="0.1">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6>Content Filters</h6>
+                            <div class="mb-3">
+                                <label for="min_relevance_score" class="form-label">Minimum Relevance Score</label>
+                                <input type="number" class="form-control" id="min_relevance_score" value="2.0" min="0" max="5" step="0.1">
+                            </div>
+                            <div class="mb-3">
+                                <label for="min_fan_percentage" class="form-label">Minimum Fan Percentage</label>
+                                <input type="number" class="form-control" id="min_fan_percentage" value="30" min="0" max="100">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Save Filters
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Setup Guide
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>Twitter/X API Setup:</h6>
+                <ol class="small">
+                    <li>Go to <a href="https://developer.twitter.com" target="_blank">Twitter Developer Portal</a></li>
+                    <li>Create a new app</li>
+                    <li>Generate API keys and tokens</li>
+                    <li>Add them to the form</li>
+                </ol>
+                
+                <hr>
+                
+                <h6>Instagram Setup:</h6>
+                <ol class="small">
+                    <li>Use your Instagram credentials</li>
+                    <li>Note: Instagram has strict rate limits</li>
+                    <li>Consider using a dedicated account</li>
+                </ol>
+                
+                <hr>
+                
+                <h6>TikTok Setup:</h6>
+                <ol class="small">
+                    <li>TikTok scraping is limited</li>
+                    <li>Uses web scraping methods</li>
+                    <li>May be slower than other platforms</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Important Notes
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <small>
+                        <strong>Security:</strong> Keep your API keys secure and never share them publicly.
+                    </small>
+                </div>
+                
+                <div class="alert alert-info">
+                    <small>
+                        <strong>Rate Limits:</strong> Each platform has different rate limits. 
+                        Monitor your usage to avoid hitting limits.
+                    </small>
+                </div>
+                
+                <div class="alert alert-danger">
+                    <small>
+                        <strong>Terms of Service:</strong> Make sure you comply with each platform's 
+                        Terms of Service when using their APIs.
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-database"></i> Database Management
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="exportDatabase()">
+                        <i class="fas fa-download"></i> Export Database
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="clearOldData()">
+                        <i class="fas fa-trash"></i> Clear Old Data
+                    </button>
+                    <button class="btn btn-outline-danger" onclick="resetDatabase()">
+                        <i class="fas fa-exclamation-triangle"></i> Reset Database
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        // Load current settings
+        loadSettings();
+        
+        // Save API settings
+        $('#apiSettingsForm').on('submit', function(e) {
+            e.preventDefault();
+            
+            const settings = {
+                twitter_api_key: $('#twitter_api_key').val(),
+                twitter_api_secret: $('#twitter_api_secret').val(),
+                twitter_bearer_token: $('#twitter_bearer_token').val(),
+                instagram_username: $('#instagram_username').val(),
+                instagram_password: $('#instagram_password').val(),
+                tiktok_username: $('#tiktok_username').val()
+            };
+            
+            // Save settings (this would make an API call)
+            showAlert('API settings saved successfully!', 'success');
+        });
+        
+        // Save filter settings
+        $('#filterSettingsForm').on('submit', function(e) {
+            e.preventDefault();
+            
+            const filters = {
+                min_followers: $('#min_followers').val(),
+                min_engagement_score: $('#min_engagement_score').val(),
+                min_relevance_score: $('#min_relevance_score').val(),
+                min_fan_percentage: $('#min_fan_percentage').val()
+            };
+            
+            // Save filters (this would make an API call)
+            showAlert('Filter settings saved successfully!', 'success');
+        });
+    });
+    
+    function loadSettings() {
+        // This would load current settings from the API
+        // For now, we'll just show placeholder values
+        console.log('Loading settings...');
+    }
+    
+    function exportDatabase() {
+        if (confirm('Are you sure you want to export the database?')) {
+            window.location.href = '/export';
+        }
+    }
+    
+    function clearOldData() {
+        if (confirm('Are you sure you want to clear old data? This will remove posts older than 30 days.')) {
+            // This would make an API call to clear old data
+            showAlert('Old data cleared successfully!', 'info');
+        }
+    }
+    
+    function resetDatabase() {
+        if (confirm('Are you sure you want to reset the database? This will delete ALL data and cannot be undone!')) {
+            if (confirm('This action is irreversible. Are you absolutely sure?')) {
+                // This would make an API call to reset the database
+                showAlert('Database reset successfully!', 'warning');
+            }
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}Automation - Wiz Connect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-robot"></i> Automation Settings
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock"></i> Automated Search
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="automationForm">
+                    <div class="mb-3">
+                        <label for="interval" class="form-label">Search Interval</label>
+                        <select class="form-select" id="interval" name="interval_hours">
+                            <option value="1">Every 1 hour</option>
+                            <option value="3">Every 3 hours</option>
+                            <option value="6" selected>Every 6 hours</option>
+                            <option value="12">Every 12 hours</option>
+                            <option value="24">Every 24 hours</option>
+                        </select>
+                        <div class="form-text">How often should we search for new fans?</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="maxResults" class="form-label">Max Results per Platform</label>
+                        <select class="form-select" id="maxResults" name="max_results">
+                            <option value="25">25</option>
+                            <option value="50" selected>50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <div class="form-text">Number of results to collect per platform per search</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Platforms to Monitor</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="auto_twitter" name="platforms" value="twitter" checked>
+                            <label class="form-check-label" for="auto_twitter">
+                                <i class="fab fa-twitter"></i> Twitter/X
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="auto_instagram" name="platforms" value="instagram" checked>
+                            <label class="form-check-label" for="auto_instagram">
+                                <i class="fab fa-instagram"></i> Instagram
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="auto_tiktok" name="platforms" value="tiktok" checked>
+                            <label class="form-check-label" for="auto_tiktok">
+                                <i class="fab fa-tiktok"></i> TikTok
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                        <button type="button" id="startAutomation" class="btn btn-success">
+                            <i class="fas fa-play"></i> Start Automation
+                        </button>
+                        <button type="button" id="stopAutomation" class="btn btn-danger">
+                            <i class="fas fa-stop"></i> Stop Automation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line"></i> Automation Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="automationStatus">
+                    <p class="text-muted">Automation is not running</p>
+                </div>
+                
+                <div class="loading" id="automationLoading">
+                    <div class="d-flex align-items-center">
+                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                        <span>Processing...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Automation Info
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>How it works:</h6>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Searches automatically</li>
+                    <li><i class="fas fa-check text-success"></i> Finds new fans</li>
+                    <li><i class="fas fa-check text-success"></i> Updates database</li>
+                    <li><i class="fas fa-check text-success"></i> Runs in background</li>
+                </ul>
+                
+                <hr>
+                
+                <h6>Benefits:</h6>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-star text-warning"></i> Always up-to-date</li>
+                    <li><i class="fas fa-star text-warning"></i> Saves time</li>
+                    <li><i class="fas fa-star text-warning"></i> Consistent results</li>
+                    <li><i class="fas fa-star text-warning"></i> No manual work</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Important Notes
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <small>
+                        <strong>Rate Limits:</strong> Social media platforms have rate limits. 
+                        Longer intervals are recommended to avoid issues.
+                    </small>
+                </div>
+                
+                <div class="alert alert-info">
+                    <small>
+                        <strong>API Limits:</strong> Some platforms may have daily limits. 
+                        Monitor your usage to avoid hitting limits.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Automation History -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history"></i> Automation History
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Action</th>
+                                <th>Platform</th>
+                                <th>Results</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="automationHistory">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">No automation history yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        // Start automation
+        $('#startAutomation').on('click', function() {
+            const intervalHours = $('#interval').val();
+            
+            $('#automationLoading').addClass('show');
+            $('#automationStatus').html('<p class="text-info">Starting automation...</p>');
+            
+            $.ajax({
+                url: '/api/automation/start',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    interval_hours: parseInt(intervalHours)
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        $('#automationStatus').html('<p class="text-success">' + response.message + '</p>');
+                        showAlert('Automation started successfully!', 'success');
+                        updateAutomationHistory();
+                    } else {
+                        $('#automationStatus').html('<p class="text-danger">Failed to start automation</p>');
+                        showAlert('Failed to start automation: ' + response.error, 'danger');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#automationStatus').html('<p class="text-danger">Failed to start automation</p>');
+                    showAlert('Failed to start automation: ' + error, 'danger');
+                },
+                complete: function() {
+                    $('#automationLoading').removeClass('show');
+                }
+            });
+        });
+        
+        // Stop automation
+        $('#stopAutomation').on('click', function() {
+            $('#automationLoading').addClass('show');
+            $('#automationStatus').html('<p class="text-info">Stopping automation...</p>');
+            
+            $.ajax({
+                url: '/api/automation/stop',
+                method: 'POST',
+                success: function(response) {
+                    if (response.success) {
+                        $('#automationStatus').html('<p class="text-muted">Automation stopped</p>');
+                        showAlert('Automation stopped successfully!', 'info');
+                        updateAutomationHistory();
+                    } else {
+                        $('#automationStatus').html('<p class="text-danger">Failed to stop automation</p>');
+                        showAlert('Failed to stop automation: ' + response.error, 'danger');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#automationStatus').html('<p class="text-danger">Failed to stop automation</p>');
+                    showAlert('Failed to stop automation: ' + error, 'danger');
+                },
+                complete: function() {
+                    $('#automationLoading').removeClass('show');
+                }
+            });
+        });
+        
+        // Load automation history on page load
+        updateAutomationHistory();
+    });
+    
+    function updateAutomationHistory() {
+        // This would fetch actual automation history from the API
+        // For now, we'll show a placeholder
+        const historyHtml = `
+            <tr>
+                <td>${new Date().toLocaleString()}</td>
+                <td>Automation Started</td>
+                <td>All Platforms</td>
+                <td>-</td>
+                <td><span class="badge bg-success">Active</span></td>
+            </tr>
+        `;
+        
+        $('#automationHistory').html(historyHtml);
+    }
+</script>
+{% endblock %}

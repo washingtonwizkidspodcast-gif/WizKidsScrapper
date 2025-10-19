@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Search - Wiz Connect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-search"></i> Search for Washington Wizards Fans
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-search"></i> Search Configuration
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="searchForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="maxResults" class="form-label">Max Results per Platform</label>
+                                <select class="form-select" id="maxResults" name="max_results">
+                                    <option value="25">25</option>
+                                    <option value="50" selected>50</option>
+                                    <option value="100">100</option>
+                                    <option value="200">200</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Platforms to Search</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="twitter" name="platforms" value="twitter" checked>
+                                    <label class="form-check-label" for="twitter">
+                                        <i class="fab fa-twitter"></i> Twitter/X
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="instagram" name="platforms" value="instagram" checked>
+                                    <label class="form-check-label" for="instagram">
+                                        <i class="fab fa-instagram"></i> Instagram
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="tiktok" name="platforms" value="tiktok" checked>
+                                    <label class="form-check-label" for="tiktok">
+                                        <i class="fab fa-tiktok"></i> TikTok
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Search Keywords</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="team_keywords" checked disabled>
+                                    <label class="form-check-label" for="team_keywords">
+                                        Team Keywords (Washington Wizards, Wizards, DC Wizards)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="player_keywords" checked disabled>
+                                    <label class="form-check-label" for="player_keywords">
+                                        Player Names (Kuzma, Poole, Deni, etc.)
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="arena_keywords" checked disabled>
+                                    <label class="form-check-label" for="arena_keywords">
+                                        Arena Keywords (Capital One Arena)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="fan_keywords" checked disabled>
+                                    <label class="form-check-label" for="fan_keywords">
+                                        Fan Keywords (Wizards Fan, Wizards Nation)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-search"></i> Start Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Search Info
+                </h5>
+            </div>
+            <div class="card-body">
+                <p><strong>What we search for:</strong></p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Washington Wizards mentions</li>
+                    <li><i class="fas fa-check text-success"></i> Player discussions</li>
+                    <li><i class="fas fa-check text-success"></i> Game highlights</li>
+                    <li><i class="fas fa-check text-success"></i> Fan content</li>
+                    <li><i class="fas fa-check text-success"></i> Team news</li>
+                </ul>
+                
+                <hr>
+                
+                <p><strong>Search will find:</strong></p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-users text-primary"></i> Active fans</li>
+                    <li><i class="fas fa-heart text-danger"></i> Engaged users</li>
+                    <li><i class="fas fa-star text-warning"></i> High-value prospects</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock"></i> Search Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="searchStatus">
+                    <p class="text-muted">Ready to search</p>
+                </div>
+                
+                <div class="loading" id="searchLoading">
+                    <div class="d-flex align-items-center">
+                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                        <span>Searching...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Results -->
+<div class="row mt-4" id="searchResults" style="display: none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i> Search Results
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="resultsContent">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        $('#searchForm').on('submit', function(e) {
+            e.preventDefault();
+            
+            const maxResults = $('#maxResults').val();
+            const selectedPlatforms = $('input[name="platforms"]:checked').map(function() {
+                return this.value;
+            }).get();
+            
+            if (selectedPlatforms.length === 0) {
+                showAlert('Please select at least one platform', 'warning');
+                return;
+            }
+            
+            // Show loading
+            $('#searchLoading').addClass('show');
+            $('#searchStatus').html('<p class="text-info">Starting search...</p>');
+            
+            // Make API call
+            $.ajax({
+                url: '/api/search',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    max_results: parseInt(maxResults)
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        displaySearchResults(response.results);
+                        $('#searchStatus').html('<p class="text-success">Search completed successfully!</p>');
+                    } else {
+                        showAlert('Search failed: ' + response.error, 'danger');
+                        $('#searchStatus').html('<p class="text-danger">Search failed</p>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    showAlert('Search failed: ' + error, 'danger');
+                    $('#searchStatus').html('<p class="text-danger">Search failed</p>');
+                },
+                complete: function() {
+                    $('#searchLoading').removeClass('show');
+                }
+            });
+        });
+    });
+    
+    function displaySearchResults(results) {
+        const resultsContent = $('#resultsContent');
+        let html = '<div class="row">';
+        
+        // Platform results
+        Object.keys(results).forEach(platform => {
+            const platformResults = results[platform];
+            const platformIcon = getPlatformIcon(platform);
+            
+            html += `
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                ${platformIcon} ${platform.charAt(0).toUpperCase() + platform.slice(1)}
+                                <span class="badge bg-primary ms-2">${platformResults.length}</span>
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">Found ${platformResults.length} fans</p>
+                            <a href="/fans?platform=${platform}" class="btn btn-sm btn-outline-primary">
+                                View Fans
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        
+        // Summary
+        const totalResults = Object.values(results).reduce((sum, platformResults) => sum + platformResults.length, 0);
+        html += `
+            <div class="alert alert-success mt-3">
+                <h5><i class="fas fa-check-circle"></i> Search Complete!</h5>
+                <p>Found <strong>${totalResults}</strong> total Washington Wizards fans across all platforms.</p>
+                <a href="/fans" class="btn btn-success">
+                    <i class="fas fa-users"></i> View All Fans
+                </a>
+            </div>
+        `;
+        
+        resultsContent.html(html);
+        $('#searchResults').show();
+    }
+    
+    function getPlatformIcon(platform) {
+        switch(platform) {
+            case 'twitter':
+                return '<i class="fab fa-twitter text-primary"></i>';
+            case 'instagram':
+                return '<i class="fab fa-instagram text-danger"></i>';
+            case 'tiktok':
+                return '<i class="fab fa-tiktok text-dark"></i>';
+            default:
+                return '<i class="fas fa-globe"></i>';
+        }
+    }
+</script>
+{% endblock %}
